@@ -1,0 +1,761 @@
+{
+ "tool_version": "1.0.0",
+ "key": "1234_5678_SN0001",
+ "name": "Acme Fake Gamepad",
+ "identity": {
+  "port": "1-1",
+  "vid": "1234",
+  "pid": "5678",
+  "manufacturer": "Acme",
+  "product": "Fake Gamepad",
+  "serial": "SN0001",
+  "class": "00"
+ },
+ "snapshot": {
+  "identity": {
+   "port": "1-1",
+   "vid": "1234",
+   "pid": "5678",
+   "manufacturer": "Acme",
+   "product": "Fake Gamepad",
+   "serial": "SN0001",
+   "class": "00"
+  },
+  "key": "1234_5678_SN0001",
+  "port": "1-1",
+  "speed_mbps": "12",
+  "version": "2.00",
+  "bcdDevice": "0100",
+  "active_config": "1",
+  "num_configurations": "1",
+  "max_power": "100mA",
+  "removable": "removable",
+  "raw_descriptors": "12010002000000403412785600010102030109023900020100a032090400000103000000092111010001226300070581034000040904010002080650000705820240000007050202400000",
+  "parsed": {
+   "device": {
+    "bcdUSB": "2.00",
+    "class": 0,
+    "subclass": 0,
+    "protocol": 0,
+    "max_packet0": 64,
+    "vid": "1234",
+    "pid": "5678",
+    "bcdDevice": "1.00",
+    "num_configurations": 1
+   },
+   "configurations": [
+    {
+     "value": 1,
+     "attributes": 160,
+     "self_powered": false,
+     "remote_wakeup": true,
+     "max_power_ma": 100,
+     "num_interfaces": 2,
+     "interfaces": [
+      {
+       "number": 0,
+       "alt": 0,
+       "num_endpoints": 1,
+       "class": 3,
+       "subclass": 0,
+       "protocol": 0,
+       "class_name": "HID",
+       "endpoints": [
+        {
+         "address": "0x81",
+         "direction": "IN",
+         "type": "Interrupt",
+         "max_packet": 64,
+         "interval": 4,
+         "interval_text": "4 ms"
+        }
+       ],
+       "hid": {
+        "bcdHID": "1.11",
+        "country": 0,
+        "num_descriptors": 1,
+        "report_length": 99
+       },
+       "extra_descriptors": 0
+      },
+      {
+       "number": 1,
+       "alt": 0,
+       "num_endpoints": 2,
+       "class": 8,
+       "subclass": 6,
+       "protocol": 80,
+       "class_name": "Mass Storage",
+       "endpoints": [
+        {
+         "address": "0x82",
+         "direction": "IN",
+         "type": "Bulk",
+         "max_packet": 64,
+         "interval": 0,
+         "interval_text": ""
+        },
+        {
+         "address": "0x02",
+         "direction": "OUT",
+         "type": "Bulk",
+         "max_packet": 64,
+         "interval": 0,
+         "interval_text": ""
+        }
+       ],
+       "hid": null,
+       "extra_descriptors": 0
+      }
+     ],
+     "iads": []
+    }
+   ],
+   "errors": []
+  },
+  "runtime_interfaces": {
+   "0": {
+    "driver": "",
+    "string": "",
+    "alt_active": "0"
+   },
+   "1": {
+    "driver": "",
+    "string": "",
+    "alt_active": ""
+   }
+  },
+  "children": [],
+  "fingerprint": "7590b6b980cf5710"
+ },
+ "later_snapshots": [
+  {
+   "identity": {
+    "port": "1-1",
+    "vid": "1234",
+    "pid": "5678",
+    "manufacturer": "Acme",
+    "product": "Fake Gamepad",
+    "serial": "SN0001",
+    "class": "00"
+   },
+   "fingerprint": "7590b6b980cf5710",
+   "parsed": {
+    "device": {
+     "bcdUSB": "2.00",
+     "class": 0,
+     "subclass": 0,
+     "protocol": 0,
+     "max_packet0": 64,
+     "vid": "1234",
+     "pid": "5678",
+     "bcdDevice": "1.00",
+     "num_configurations": 1
+    },
+    "configurations": [
+     {
+      "value": 1,
+      "attributes": 160,
+      "self_powered": false,
+      "remote_wakeup": true,
+      "max_power_ma": 100,
+      "num_interfaces": 2,
+      "interfaces": [
+       {
+        "number": 0,
+        "alt": 0,
+        "num_endpoints": 1,
+        "class": 3,
+        "subclass": 0,
+        "protocol": 0,
+        "class_name": "HID",
+        "endpoints": [
+         {
+          "address": "0x81",
+          "direction": "IN",
+          "type": "Interrupt",
+          "max_packet": 64,
+          "interval": 4,
+          "interval_text": "4 ms"
+         }
+        ],
+        "hid": {
+         "bcdHID": "1.11",
+         "country": 0,
+         "num_descriptors": 1,
+         "report_length": 99
+        },
+        "extra_descriptors": 0
+       },
+       {
+        "number": 1,
+        "alt": 0,
+        "num_endpoints": 2,
+        "class": 8,
+        "subclass": 6,
+        "protocol": 80,
+        "class_name": "Mass Storage",
+        "endpoints": [
+         {
+          "address": "0x82",
+          "direction": "IN",
+          "type": "Bulk",
+          "max_packet": 64,
+          "interval": 0,
+          "interval_text": ""
+         },
+         {
+          "address": "0x02",
+          "direction": "OUT",
+          "type": "Bulk",
+          "max_packet": 64,
+          "interval": 0,
+          "interval_text": ""
+         }
+        ],
+        "hid": null,
+        "extra_descriptors": 0
+       }
+      ],
+      "iads": []
+     }
+    ],
+    "errors": []
+   },
+   "port": "1-1"
+  }
+ ],
+ "hid": {
+  "0": {
+   "report_descriptor": "05010905a10185010509190129101500250175019510810205010939150025073500463b01651475049501814275049501810165000930093109320935150026ff007508950481020600ff85020901150026ff0075089507b10285030902953f8102c0",
+   "hidraw": "hidraw0",
+   "observed": {
+    "report_counts": {
+     "1": 9,
+     "9": 1
+    },
+    "initial_reports": {
+     "1": "0100000880808080"
+    },
+    "median_report_interval_ms": {},
+    "elements": {
+     "i1.0": {
+      "name": "Button 1",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 1,
+      "changes": 2,
+      "first_change_s": 6.0,
+      "phases": [
+       "buttons"
+      ],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 2
+     },
+     "i1.1": {
+      "name": "Button 2",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.2": {
+      "name": "Button 3",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 1,
+      "changes": 2,
+      "first_change_s": 6.3,
+      "phases": [
+       "buttons"
+      ],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 2
+     },
+     "i1.3": {
+      "name": "Button 4",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.4": {
+      "name": "Button 5",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.5": {
+      "name": "Button 6",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.6": {
+      "name": "Button 7",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.7": {
+      "name": "Button 8",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.8": {
+      "name": "Button 9",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.9": {
+      "name": "Button 10",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.10": {
+      "name": "Button 11",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.11": {
+      "name": "Button 12",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.12": {
+      "name": "Button 13",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.13": {
+      "name": "Button 14",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.14": {
+      "name": "Button 15",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.15": {
+      "name": "Button 16",
+      "kind": "button",
+      "report": "input 1",
+      "rest_value": 0,
+      "observed_min": 0,
+      "observed_max": 0,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       1
+      ],
+      "distinct_values": 1
+     },
+     "i1.16": {
+      "name": "Hat Switch",
+      "kind": "hat",
+      "report": "input 1",
+      "rest_value": 8,
+      "observed_min": 2,
+      "observed_max": 8,
+      "changes": 1,
+      "first_change_s": 9.1,
+      "phases": [
+       "hat"
+      ],
+      "declared_range": [
+       0,
+       7
+      ],
+      "distinct_values": 2
+     },
+     "i1.24": {
+      "name": "X",
+      "kind": "axis",
+      "report": "input 1",
+      "rest_value": 128,
+      "observed_min": 0,
+      "observed_max": 255,
+      "changes": 3,
+      "first_change_s": 7.7,
+      "phases": [
+       "axes"
+      ],
+      "declared_range": [
+       0,
+       255
+      ],
+      "distinct_values": 3
+     },
+     "i1.32": {
+      "name": "Y",
+      "kind": "axis",
+      "report": "input 1",
+      "rest_value": 128,
+      "observed_min": 128,
+      "observed_max": 128,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       255
+      ],
+      "distinct_values": 1
+     },
+     "i1.40": {
+      "name": "Z",
+      "kind": "axis",
+      "report": "input 1",
+      "rest_value": 128,
+      "observed_min": 48,
+      "observed_max": 128,
+      "changes": 2,
+      "first_change_s": 8.1,
+      "phases": [
+       "axes",
+       "hat"
+      ],
+      "declared_range": [
+       0,
+       255
+      ],
+      "distinct_values": 2
+     },
+     "i1.48": {
+      "name": "Rz",
+      "kind": "axis",
+      "report": "input 1",
+      "rest_value": 128,
+      "observed_min": 128,
+      "observed_max": 128,
+      "changes": 0,
+      "first_change_s": null,
+      "phases": [],
+      "declared_range": [
+       0,
+       255
+      ],
+      "distinct_values": 1
+     }
+    },
+    "arrays": {},
+    "undeclared_reports": {
+     "9": {
+      "count": 1,
+      "first_t": 10.6,
+      "phase": "monitor",
+      "lengths": [
+       4
+      ],
+      "sample": "09010203"
+     }
+    },
+    "length_mismatch": {},
+    "feature_defaults": {},
+    "feature_changes": {},
+    "feature_unreadable": [
+     2
+    ],
+    "typed_text": "",
+    "unprompted_keys": 0
+   }
+  }
+ },
+ "behavior": {
+  "reenumerations": 1,
+  "self_reenumerations": 1,
+  "child_devices": [],
+  "descriptor_changed": false
+ },
+ "sessions": [
+  {
+   "start": "2026-12-01 14:25:10",
+   "duration": "00:24",
+   "mode": "full",
+   "steps_done": [
+    "idle",
+    "buttons",
+    "axes",
+    "hat",
+    "other",
+    "monitor"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "t": "00:00",
+   "when": "14:25:10",
+   "text": "Device connected on port 1-1: Acme Fake Gamepad [1234:5678]",
+   "level": 1
+  },
+  {
+   "t": "00:00",
+   "when": "14:25:10",
+   "text": "NEW DEVICE - not seen before",
+   "level": 1
+  },
+  {
+   "t": "00:01",
+   "when": "14:25:12",
+   "text": "Starting guided test: 6 step(s)",
+   "level": 1
+  },
+  {
+   "t": "00:01",
+   "when": "14:25:12",
+   "text": "STEP 1/6: Hands off",
+   "level": 0
+  },
+  {
+   "t": "00:04",
+   "when": "14:25:15",
+   "text": "STEP 2/6: Buttons",
+   "level": 0
+  },
+  {
+   "t": "00:05",
+   "when": "14:25:16",
+   "text": "[if0] Button 1 pressed [report 1]",
+   "level": 0
+  },
+  {
+   "t": "00:06",
+   "when": "14:25:17",
+   "text": "[if0] Button 3 pressed [report 1]",
+   "level": 0
+  },
+  {
+   "t": "00:07",
+   "when": "14:25:17",
+   "text": "STEP 3/6: Sticks, sliders, dials, triggers",
+   "level": 0
+  },
+  {
+   "t": "00:07",
+   "when": "14:25:18",
+   "text": "[if0] X (axis) changed: rest 128 -> 0 [report 1]",
+   "level": 0
+  },
+  {
+   "t": "00:08",
+   "when": "14:25:18",
+   "text": "[if0] Z (axis) changed: rest 128 -> 48 [report 1]",
+   "level": 0
+  },
+  {
+   "t": "00:08",
+   "when": "14:25:19",
+   "text": "STEP 4/6: Hat switch / D-pad",
+   "level": 0
+  },
+  {
+   "t": "00:09",
+   "when": "14:25:19",
+   "text": "[if0] Hat Switch moved: 8 -> 2 [report 1]",
+   "level": 0
+  },
+  {
+   "t": "00:09",
+   "when": "14:25:20",
+   "text": "STEP 5/6: Everything else",
+   "level": 0
+  },
+  {
+   "t": "00:09",
+   "when": "14:25:20",
+   "text": "STEP 6/6: Long monitoring",
+   "level": 0
+  },
+  {
+   "t": "00:10",
+   "when": "14:25:21",
+   "text": "[if0] Report ID 9 received but NOT declared in the descriptor (4 bytes): 09 01 02 03",
+   "level": 2
+  },
+  {
+   "t": "00:11",
+   "when": "14:25:22",
+   "text": "Device DISCONNECTED. Plug it back in to continue, or press q to save and finish.",
+   "level": 1
+  },
+  {
+   "t": "00:13",
+   "when": "14:25:24",
+   "text": "Device RE-CONNECTED after 1.5 s on port 1-1",
+   "level": 1
+  },
+  {
+   "t": "00:15",
+   "when": "14:25:26",
+   "text": "!! Counted as a SELF re-enumeration (the device reconnected by itself)",
+   "level": 2
+  }
+ ],
+ "capabilities": {
+  "usb:1234:5678": "USB identity 1234:5678 (Fake Gamepad)",
+  "config:1": "Configuration 1",
+  "iface:1:0.0:03": "Interface 0 alt 0: HID",
+  "iface:1:1.0:08": "Interface 1 alt 0: Mass Storage",
+  "rdesc:if0:7fd43c6a9c61": "HID report descriptor on interface 0",
+  "report:if0:1": "Input report 1 on interface 0 is used",
+  "undeclared:if0:9": "UNDECLARED report ID 9 on interface 0",
+  "active:if0:i1.0": "Button 1 (button) responds",
+  "active:if0:i1.2": "Button 3 (button) responds",
+  "active:if0:i1.16": "Hat Switch (hat) responds",
+  "active:if0:i1.24": "X (axis) responds",
+  "active:if0:i1.40": "Z (axis) responds",
+  "behavior:self-reenumeration": "Device disconnects/re-enumerates by itself"
+ },
+ "first_seen": "2026-12-01 14:25:35",
+ "updated": "2026-12-01 14:25:35"
+}

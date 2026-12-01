@@ -1,0 +1,20 @@
+2026-12-01 14:25:10 +00:00   Device connected on port 1-1: Acme Fake Gamepad [1234:5678]
+2026-12-01 14:25:10 +00:00   NEW DEVICE - not seen before
+2026-12-01 14:25:12 +00:01   Starting guided test: 6 step(s)
+2026-12-01 14:25:12 +00:01   STEP 1/6: Hands off
+2026-12-01 14:25:15 +00:04   STEP 2/6: Buttons
+2026-12-01 14:25:16 +00:05   [if0] Button 1 pressed [report 1]
+2026-12-01 14:25:17 +00:06   [if0] Button 3 pressed [report 1]
+2026-12-01 14:25:17 +00:07   STEP 3/6: Sticks, sliders, dials, triggers
+2026-12-01 14:25:18 +00:07   [if0] X (axis) changed: rest 128 -> 0 [report 1]
+2026-12-01 14:25:18 +00:08   [if0] Z (axis) changed: rest 128 -> 48 [report 1]
+2026-12-01 14:25:19 +00:08   STEP 4/6: Hat switch / D-pad
+2026-12-01 14:25:19 +00:09   [if0] Hat Switch moved: 8 -> 2 [report 1]
+2026-12-01 14:25:20 +00:09   STEP 5/6: Everything else
+2026-12-01 14:25:20 +00:09   STEP 6/6: Long monitoring
+2026-12-01 14:25:21 +00:10 ! [if0] Report ID 9 received but NOT declared in the descriptor (4 bytes): 09 01 02 03
+2026-12-01 14:25:22 +00:11   Device DISCONNECTED. Plug it back in to continue, or press q to save and finish.
+2026-12-01 14:25:24 +00:13   Device RE-CONNECTED after 1.5 s on port 1-1
+2026-12-01 14:25:26 +00:15 ! !! Counted as a SELF re-enumeration (the device reconnected by itself)
+2026-12-01 14:25:35 +00:24   Files written for new device (13 capabilities recorded)
+2026-12-01 14:25:35 +00:24   Folder: /home/claude/scratch_sample/devices/1234_5678_Acme_Fake_Gamepad_SN0001

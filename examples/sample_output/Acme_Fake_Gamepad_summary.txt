@@ -1,0 +1,156 @@
+==============================================================================
+ USB DEVICE SUMMARY  -  Acme Fake Gamepad
+ Generated 2026-12-01 14:25:35 by usb-hid-inspector 1.0.0
+==============================================================================
+
+DEVICE
+  Name ............. Acme Fake Gamepad
+  Manufacturer ..... Acme
+  Product .......... Fake Gamepad
+  Vendor:Product ID  1234:5678   device release 0100
+  Serial number .... SN0001
+  USB version ...... 2.00   Full Speed (12 Mbit/s)
+  Device class ..... Defined per interface
+  Configuration 1 .. 100 mA, bus-powered, remote wake-up yes, 2 interface(s)
+  Configurations ... 1 (active: 1)
+  Fingerprint ...... 7590b6b980cf5710
+  First seen ....... 2026-12-01 14:25:35    Sessions recorded: 1
+
+AT A GLANCE
+  * Supports remote wake-up (can wake the computer)
+  * Interface 0 polling interval: 4 ms (max 64 bytes)
+  * HID interface 0: Game Pad - 16 buttons, 4 axes, 1 hat switch(es), 63 vendor-defined values
+
+NOTABLE / NON-DEFAULT ITEMS   ('!!' = worth a closer look)
+  - Composite device: HID + Mass Storage
+  - !! HID + Mass Storage: could be a 'keyboard + drive' (typical of keystroke-injection tools)
+  - HID interface 0: feature report(s) [2] - usually device settings/configuration
+  - HID interface 0: vendor-defined usage page(s) 0xFF00 - custom/undocumented data
+  - !! Interface 0 sent report ID 9 that is NOT in its descriptor (1x, first at 10.6s during 'monitor')
+  - !! Device disconnected and re-connected by itself 1 time(s)
+
+USB INTERFACES
+  Config 1 / Interface 0 alt 0: HID
+      endpoint 0x81 IN  Interrupt   64 bytes, every 4 ms
+      HID 1.11, report descriptor 99 bytes, country code 0
+  Config 1 / Interface 1 alt 0: Mass Storage
+      endpoint 0x82 IN  Bulk        64 bytes
+      endpoint 0x02 OUT Bulk        64 bytes
+
+------------------------------------------------------------------------------
+HID INTERFACE 0   (99-byte report descriptor, hidraw0)
+  Top-level purpose: Game Pad
+  Uses report IDs: yes
+
+  INPUT REPORT 1  (8 bytes incl. report ID)
+    Buttons: 16  (Button 1 .. Button 16), 1 bit each, 0 = released, 1 = pressed
+    confirmed working: 2/16; never pressed: Button 2, Button 4, Button 5, Button 6, Button 7, Button 8, Button 9, Button 10, Button 11, Button 12, Button 13, Button 14, Button 15, Button 16
+    Hat switch, 4-bit, values 0..7 = N,NE,E,SE,S,SW,W,NW (0..315 deg); centered = any value outside the range (Null State); rest value 8; observed 2 distinct positions
+    X                      axis        8-bit unsigned 0..255  rest=128  seen 0..255
+    Y                      axis        8-bit unsigned 0..255  rest=128  (not exercised)
+    Z                      axis        8-bit unsigned 0..255  rest=128  seen 48..128
+    Rz                     axis        8-bit unsigned 0..255  rest=128  (not exercised)
+    received 9 report(s)
+    first/default report: 01 00 00 08 80 80 80 80
+    layout:
+      byte 0                 Report ID = 1
+      bytes 1-2              Button 1 .. Button 16  (16 x 1 bit, 0..1)
+      byte 3 bits 0-3        Hat Switch  (4 bit, 0..7)
+      byte 3 bits 4-7        padding/constant (4 bits)
+      bytes 4-7              X, Y, Z, Rz  (4 x 8 bit, 0..255)
+
+  INPUT REPORT 3  (64 bytes incl. report ID)
+    Vendor 0xFF00:0x02 x63  vendor, 8-bit each, 0..255
+    never received during testing
+    layout:
+      byte 0                 Report ID = 3
+      bytes 1-63             Vendor 0xFF00:0x02 x63  (63 x 8 bit, 0..255)
+
+  FEATURE REPORT 2  (8 bytes incl. report ID)
+    Vendor 0xFF00:0x01 x7  vendor, 8-bit each, 0..255
+    (device refused GET_REPORT for this feature report)
+    layout:
+      byte 0                 Report ID = 2
+      bytes 1-7              Vendor 0xFF00:0x01 x7  (7 x 8 bit, 0..255)
+
+------------------------------------------------------------------------------
+SESSIONS
+  2026-12-01 14:25:10  duration 00:24  mode full  steps: idle, buttons, axes, hat, other, monitor
+
+EVENT TIMELINE (most recent first, important events only)
+  14:25:26  +00:15  !! Counted as a SELF re-enumeration (the device reconnected by itself)
+  14:25:24  +00:13  Device RE-CONNECTED after 1.5 s on port 1-1
+  14:25:22  +00:11  Device DISCONNECTED. Plug it back in to continue, or press q to save and finish.
+  14:25:21  +00:10  [if0] Report ID 9 received but NOT declared in the descriptor (4 bytes): 09 01 02 03
+  14:25:12  +00:01  Starting guided test: 6 step(s)
+  14:25:10  +00:00  NEW DEVICE - not seen before
+  14:25:10  +00:00  Device connected on port 1-1: Acme Fake Gamepad [1234:5678]
+
+==============================================================================
+APPENDIX: DECODED REPORT DESCRIPTOR(S)
+
+  Interface 0:
+  offs  bytes            item
+  0000  05 01            Usage Page (Generic Desktop)
+  0002  09 05            Usage (Game Pad)
+  0004  A1 01            Collection (Application)
+  0006  85 01              Report ID (1)
+  0008  05 09              Usage Page (Button)
+  0010  19 01              Usage Minimum (Button 1)
+  0012  29 10              Usage Maximum (Button 16)
+  0014  15 00              Logical Minimum (0)
+  0016  25 01              Logical Maximum (1)
+  0018  75 01              Report Size (1)
+  0020  95 10              Report Count (16)
+  0022  81 02              Input (Data,Var,Abs)
+  0024  05 01              Usage Page (Generic Desktop)
+  0026  09 39              Usage (Hat Switch)
+  0028  15 00              Logical Minimum (0)
+  0030  25 07              Logical Maximum (7)
+  0032  35 00              Physical Minimum (0)
+  0034  46 3B 01           Physical Maximum (315)
+  0037  65 14              Unit (English Rotation: deg)
+  0039  75 04              Report Size (4)
+  0041  95 01              Report Count (1)
+  0043  81 42              Input (Data,Var,Abs,Null State)
+  0045  75 04              Report Size (4)
+  0047  95 01              Report Count (1)
+  0049  81 01              Input (Const,Array,Abs)
+  0051  65 00              Unit (none)
+  0053  09 30              Usage (X)
+  0055  09 31              Usage (Y)
+  0057  09 32              Usage (Z)
+  0059  09 35              Usage (Rz)
+  0061  15 00              Logical Minimum (0)
+  0063  26 FF 00           Logical Maximum (255)
+  0066  75 08              Report Size (8)
+  0068  95 04              Report Count (4)
+  0070  81 02              Input (Data,Var,Abs)
+  0072  06 00 FF           Usage Page (Vendor Defined 0xFF00)
+  0075  85 02              Report ID (2)
+  0077  09 01              Usage (Vendor 0xFF00:0x01)
+  0079  15 00              Logical Minimum (0)
+  0081  26 FF 00           Logical Maximum (255)
+  0084  75 08              Report Size (8)
+  0086  95 07              Report Count (7)
+  0088  B1 02              Feature (Data,Var,Abs)
+  0090  85 03              Report ID (3)
+  0092  09 02              Usage (Vendor 0xFF00:0x02)
+  0094  95 3F              Report Count (63)
+  0096  81 02              Input (Data,Var,Abs)
+  0098  C0               End Collection
+
+CAPABILITY CHECKLIST (used to decide whether files need updating)
+  [active:if0:i1.0]  Button 1 (button) responds
+  [active:if0:i1.16]  Hat Switch (hat) responds
+  [active:if0:i1.2]  Button 3 (button) responds
+  [active:if0:i1.24]  X (axis) responds
+  [active:if0:i1.40]  Z (axis) responds
+  [behavior:self-reenumeration]  Device disconnects/re-enumerates by itself
+  [config:1]  Configuration 1
+  [iface:1:0.0:03]  Interface 0 alt 0: HID
+  [iface:1:1.0:08]  Interface 1 alt 0: Mass Storage
+  [rdesc:if0:7fd43c6a9c61]  HID report descriptor on interface 0
+  [report:if0:1]  Input report 1 on interface 0 is used
+  [undeclared:if0:9]  UNDECLARED report ID 9 on interface 0
+  [usb:1234:5678]  USB identity 1234:5678 (Fake Gamepad)
