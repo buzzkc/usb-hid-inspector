@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import os
 import re
 import select
@@ -124,6 +125,7 @@ class App:
         self.queue: List[str] = []
         self.grabs: Dict[str, Dict[str, EventGrab]] = {}
         self.grab_fail: Dict[str, str] = {}
+        self.grab_retry: Dict[str, float] = {}
         self.log: deque = deque(maxlen=50)
         self.connected = us.list_usb_devices()
         self.done_at: Optional[float] = None
@@ -146,11 +148,29 @@ class App:
                     continue
                 try:
                     g[ev] = EventGrab(ev)
+                    self.grab_retry.pop(ev, None)
                 except OSError as exc:
+                    # udev sets the node's group/permissions a moment AFTER the node appears,
+                    # so early failures are normal: keep retrying for a few seconds.
+                    first = self.grab_retry.setdefault(ev, time.time())
+                    if time.time() - first < 5:
+                        continue
+                    self.grab_retry.pop(ev, None)
                     self.grab_fail[ev] = exc.strerror or str(exc)
+                    hint = ("another program already holds it (e.g. spacenavd or a game launcher)"
+                            if exc.errno == errno.EBUSY else
+                            "check 'groups' lists input, then log out/in")
                     msg = (f"Could NOT block input from {ev} ({self.grab_fail[ev]}): this device can type/click "
-                           "on this computer. Run install.sh and log out/in.")
+                           f"on this computer - {hint}.")
                     (self.session._log(msg, WARN) if self.session else self.say(msg, WARN))
+
+    def retry_grabs(self):
+        """Keep retrying grabs that failed only because udev hadn't finished yet."""
+        for port in list(self.grabs):
+            if os.path.isdir(us.device_dir(port)):
+                self.grab(port)
+        if not self.grabs:
+            self.grab_retry.clear()
 
     def release(self, port: Optional[str] = None):
         for p in ([port] if port else list(self.grabs)):
@@ -323,6 +343,8 @@ class App:
                     g.drain()
         self.handle_hotplug()
         self.promote_pending()
+        if self.grab_retry:
+            self.retry_grabs()
         if self.session:
             self.session.tick()
             if self.session.state == "done":
