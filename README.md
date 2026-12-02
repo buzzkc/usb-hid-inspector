@@ -23,6 +23,20 @@ Plug in a USB device and this tool will:
 
 ---
 
+## What this tool is - and isn't
+
+**It is** a hobbyist / maker tool for **understanding USB HID devices you own**: reading and decoding their report descriptors, documenting their buttons, axes and settings, and producing a starting point for your own Arduino or microcontroller projects. The monitoring features exist to show how a device *really* behaves over time (e.g. a controller that changes mode, a device that reconnects, values that drift), so the generated files are complete and accurate.
+
+**It is not:**
+
+- **A security product or malware analysis tool.** It is not intended or designed for analyzing hostile, malicious or untrusted USB devices. Its input blocking and monitoring are best-effort conveniences, not a protective barrier. **Do not plug in a device you believe is malicious** on the assumption that this tool will keep your computer safe. That kind of work needs dedicated, isolated hardware, a hardware USB analyzer and proper security expertise.
+- **An operating-system emulator.** It cannot pretend to be Windows, macOS or anything else. The device is always set up ("enumerated") by the Linux kernel, so any behavior a device shows only on another operating system will not be seen.
+- **A complete USB analyzer.** It reads what Linux exposes after enumeration (descriptors, HID reports, feature reports). It does not capture low-level USB traffic, timing or electrical behavior, and it does not talk to non-HID interfaces (storage, serial, audio, network, vendor-specific) beyond listing them.
+- **A tool for cloning or impersonating products.** The Arduino output is for learning and for building your own compatible hardware. Copying another company's VID/PID, name or firmware behavior into something you distribute may infringe their rights - use your own identifiers.
+- **A guarantee of completeness or accuracy.** Descriptors are decoded with a subset of the USB HID usage tables, behavior is only recorded while the tool is watching, and keyboard text is reconstructed assuming a US layout.
+
+---
+
 ## Requirements
 
 ### Hardware
@@ -99,7 +113,7 @@ usb-hid-inspector
 
 | Option | Meaning |
 |---|---|
-| `--monitor-minutes 60` | Longer monitoring step (default 10). Use long runs for devices you suspect of delayed or timer-based behavior. |
+| `--monitor-minutes 60` | Longer monitoring step (default 10). Useful for devices with delayed or timer-based behavior (sleep modes, auto-calibration, mode switching). |
 | `--idle-seconds 30` | Longer hands-off step (default 10) |
 | `--auto monitor` / `--auto full` | Start sessions without waiting for a key press |
 | `--once` | Exit after one session |
@@ -109,6 +123,30 @@ usb-hid-inspector
 | `--data-dir PATH` | Store files somewhere else (default `~/usb-hid-inspector-data`) |
 | `--list` | List all recorded devices |
 | `--analyze-file desc.bin --name MyPad --out .` | Decode a saved descriptor (binary, or hex text such as `05 01 09 05 …` / `0x05, 0x01, …`) without any device |
+
+### Keys
+
+Use the keyboard you run the tool with, not the device being tested (that one is usually blocked). Keys are lowercase.
+
+| Screen | Key | Action |
+|---|---|---|
+| Waiting | **1–9** | Inspect an already-connected device |
+| | **r** | Release all blocked devices back to the computer |
+| | **q** | Quit |
+| New device ("What next?") | **Enter** | Start the guided test |
+| | **m** | Monitor only, no prompts |
+| | **s** | Skip testing, just save the descriptor information |
+| During a session | **Enter** | Finish this step, go to the next |
+| | **s** | Skip this step |
+| | **q** | End the session now and save |
+| | **f** | Re-read the device's feature reports (settings) now |
+| | **g** | Turn input blocking for this device off/on (also on the "What next?" screen) |
+| Reconnect question | **y / n** | Did *you* unplug/replug it? (no answer = **n** after 20 s) |
+| Results | **Enter** | Back to waiting, or start the next queued device |
+| | **1–9 / r / q** | Same as the waiting screen |
+| Anywhere | **Ctrl+C** | Quit (an active session is saved first) |
+
+If several devices are plugged in at once, they are inspected one at a time in the order they connected; the others are listed as "waiting their turn". Devices already connected when the tool starts are listed but left alone until you press their number.
 
 ---
 
@@ -155,32 +193,23 @@ Arduino's HID library always sends a report-ID byte. If the captured descriptor 
 
 ---
 
-## Safety notes for unknown devices
+## Precautions
 
-- **Input blocking.** By default the tool takes exclusive control of a newly plugged device's keyboard/mouse event nodes (`EVIOCGRAB`) the moment they appear. A "BadUSB" device posing as a keyboard therefore types into the tool's log instead of your shell. The tool even reconstructs the text it typed. This is best-effort: a device that types within a few milliseconds of enumeration could get a few keys through before the grab. For truly suspicious hardware:
-  - use a dedicated Pi
-  - don't leave a desktop session or root shell logged in
-  - keep the Pi off networks you care about
-- **Storage interfaces aren't mounted** by this tool. A Raspberry Pi OS **Desktop** session (or any desktop) may auto-mount them, so prefer Raspberry Pi OS **Lite** for suspicious devices.
-- **Group access.** Being in the `input` and `plugdev` groups lets programs running as your user read keyboards and raw HID devices. That's fine on a dedicated tool machine, but think twice on a shared PC.
-- **Feature-report reads.** The tool reads feature reports (GET_REPORT), a normal and harmless request. Use `--no-feature-reads` if you want the tool to never send anything to the device.
+- **Input blocking is a convenience, not protection.** By default the tool takes exclusive control of a newly plugged device's keyboard/mouse event nodes (`EVIOCGRAB`) shortly after they appear, so pressing buttons or typing on the device under test doesn't also act on your computer. It is best-effort: input sent in the first moments after connection can get through, and it does nothing for non-HID interfaces. See [What this tool is - and isn't](#what-this-tool-is---and-isnt).
+- **Storage interfaces aren't mounted** by this tool, but a desktop session (e.g. Raspberry Pi OS Desktop) may auto-mount them. Raspberry Pi OS **Lite** avoids that.
+- **Group access.** The installer adds you to the `input` and `plugdev` groups, which lets programs running as your user read keyboards and raw HID devices. That's fine on a dedicated tool machine, but think twice on a shared PC. `uninstall.sh` removes the udev rule; remove the group memberships yourself if you no longer want them.
+- **The tool talks to the device.** Besides reading, it sends standard GET_REPORT(Feature) requests to read settings. These are normal, read-only requests, but use `--no-feature-reads` if you want nothing sent. It never sends output reports, firmware or configuration changes.
+- **Power.** Use a powered USB hub for devices that draw a lot of current, to avoid brown-outs or damage to the Pi's USB ports.
 
 ## What it can and can't detect
 
-- **Report descriptors only exist for HID devices.** Non-HID devices (storage, serial, audio, network) still get a full interface/endpoint/power summary and are monitored for re-enumeration, but there's no Arduino descriptor.
-- **A device cannot hide its descriptor from the host**, because the host needs it to work. A device can, however:
-  - change identity by re-enumerating
-  - add interfaces later
-  - reveal a hidden hub with extra devices
-  - send undeclared reports
-  - start typing after a timer
-
-  The tool catches all of those **if they happen while it's watching**. Run longer monitoring (`--monitor-minutes 60` or more) and replug a few times for devices you suspect.
+- **Report descriptors only exist for HID devices.** Non-HID devices (storage, serial, audio, network) still get an interface/endpoint/power summary and are watched for re-connection, but there's no Arduino descriptor.
+- **Behavior over time** is recorded only **while the tool is watching**: re-connections, interfaces that appear later, extra devices behind a built-in hub, report IDs the descriptor doesn't declare, values that change by themselves, and settings (feature reports) that change. Use longer monitoring (`--monitor-minutes 60`) for devices whose behavior changes slowly.
 - **Things it cannot see:**
-  - behavior triggered only by a specific host OS (a device can tell Windows from Linux)
-  - behavior triggered by a date or time far in the future
-  - behavior triggered by a secret button combination you never press
-  - anything happening inside a vendor-specific interface without a driver
+  - behavior that only happens on another operating system (the tool can't emulate Windows, macOS, etc.)
+  - behavior triggered later than the monitoring period, or by a button combination you never press
+  - anything inside vendor-specific or non-HID interfaces
+  - low-level USB protocol details and timing (that needs a hardware USB analyzer)
 - **Keyboard text** is reconstructed assuming a US layout.
 
 ## Troubleshooting
@@ -188,7 +217,8 @@ Arduino's HID library always sends a report-ID byte. If the captured descriptor 
 | Problem | Fix |
 |---|---|
 | "Permission denied (/dev/hidrawN)" | Run `./install.sh`, then log out/in or reboot. Check with `ls -l /dev/hidraw*` (group should be `plugdev`). |
-| "Input NOT blocked" | You're not in the `input` group yet: log out/in. |
+| "Input NOT blocked … (Permission denied)" | Check `groups` lists `input`; if not, log out/in or reboot. |
+| "Input NOT blocked … (Device or resource busy)" | Another program holds the device (e.g. `spacenavd` for 3Dconnexion mice). Stop it while testing. |
 | Nothing happens when plugging in | Check `lsusb` shows it. The tool falls back to polling if udev events aren't available. |
 | Device not in the list | USB hubs are hidden from the list on purpose. Devices behind a hub show normally. |
 | Screen looks garbled | Make the terminal larger (at least 80×24), or use a terminal with UTF-8 support. |
@@ -204,3 +234,28 @@ USBHI_SYSFS_ROOT=/tmp/fake/sys USBHI_DEV_ROOT=/tmp/fake/dev ./run.sh --data-dir 
 # in another terminal, send input reports:
 python3 tools/fake_device.py /tmp/fake send 01 01 00 08 80 80 80 80
 ```
+
+---
+
+## Disclaimer
+
+This software is provided **"as is", without warranty of any kind**, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and non-infringement. The author(s) are not liable for any claim, damages or other liability arising from the use of this software, including damage to hardware, loss of data, or security incidents.
+
+- **Use it only with devices you own** or are explicitly authorized to examine.
+- **You are responsible** for complying with the laws, license agreements and terms of use that apply to the devices you examine and to anything you build from the results (including rules on reverse engineering, and on vendor/product IDs, trademarks and copyrighted firmware or descriptors).
+- **Not a security tool.** It must not be relied on to detect, contain or analyze malicious USB devices.
+- **Not affiliated** with the USB Implementers Forum, Arduino, Adafruit, Raspberry Pi Ltd, 3Dconnexion or any device manufacturer. All product names and trademarks belong to their respective owners and are used only to identify compatibility.
+
+This disclaimer is a plain-language summary and is not legal advice.
+
+## Third-party software
+
+The `wheels/` folder bundles unmodified copies of these Python packages so installation works offline. Each remains under its own license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+| Package | License |
+|---|---|
+| rich | MIT |
+| pyudev | LGPL-2.1-or-later |
+| Pygments | BSD-2-Clause |
+| markdown-it-py | MIT |
+| mdurl | MIT |
