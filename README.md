@@ -246,7 +246,7 @@ This software is provided **"as is", without warranty of any kind**, express or 
 - **Not a security tool.** It must not be relied on to detect, contain or analyze malicious USB devices.
 - **Not affiliated** with the USB Implementers Forum, Arduino, Adafruit, Raspberry Pi Ltd, 3Dconnexion or any device manufacturer. All product names and trademarks belong to their respective owners and are used only to identify compatibility.
 
-This disclaimer is a plain-language summary and is not legal advice.
+This disclaimer is a plain-language summary and is not legal advice; the binding terms are in [LICENSE](LICENSE).
 
 ## Third-party software
 
@@ -259,3 +259,9 @@ The `wheels/` folder bundles unmodified copies of these Python packages so insta
 | Pygments | BSD-2-Clause |
 | markdown-it-py | MIT |
 | mdurl | MIT |
+
+## License
+
+USB HID Inspector is released under the [MIT License](LICENSE). Copyright (c) 2026 buzzkc.
+
+The bundled third-party packages in `wheels/` keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
