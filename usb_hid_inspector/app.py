@@ -6,6 +6,7 @@ import errno
 import os
 import re
 import select
+import signal
 import sys
 import termios
 import time
@@ -131,6 +132,7 @@ class App:
         self.connected = us.list_usb_devices()
         self.done_at: Optional[float] = None
         self.quit = False
+        self._last_key, self._last_key_t = "", 0.0
         self.ports: List[str] = list(opts.ports or [])
         self.ignored: set = set()
         self.say(f"Hotplug detection: {self.hot.mode}. Data folder: {self.store.root}")
@@ -262,6 +264,12 @@ class App:
             self.session.confirm_deadline = time.time() + 3
 
     def handle_key(self, ch: str):
+        # Ignore a repeat of the same command key within 0.3 s: mechanical (GPIO) buttons can
+        # bounce and register twice, which would otherwise skip a whole test step.
+        now = time.time()
+        if ch in ("\r", "\n", "s", "f") and ch == self._last_key and now - self._last_key_t < 0.3:
+            return
+        self._last_key, self._last_key_t = ch, now
         s = self.session
         if s and s.state != "done":
             s.on_key(ch)
@@ -294,6 +302,11 @@ class App:
 
     # ---------------------------------------------------------------- loop
     def run(self):
+        # On shutdown/logout (SIGTERM/SIGHUP) finish and save the current session, like Ctrl+C.
+        def _stop(_sig, _frm):
+            raise KeyboardInterrupt
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, _stop)
         keys = Keys()
         if self.opts.inspect:
             self.start_session(self.opts.inspect)

@@ -228,6 +228,48 @@ Arduino's HID library always sends a report-ID byte. If the captured descriptor 
 
 ---
 
+## Optional: hardware buttons (Raspberry Pi GPIO)
+
+Four momentary push-buttons can stand in for the most-used keys, handy with a small touchscreen and no keyboard nearby:
+
+| Button | Does | GPIO (BCM) | Physical pin | Ground pin |
+|---|---|---|---|---|
+| **Enter** | same as the Enter key | GPIO5 | 29 | 30 |
+| **s** | same as the `s` key (skip step) | GPIO6 | 31 | 30 or 34 |
+| **f** | same as the `f` key (re-read settings) | GPIO13 | 33 | 34 |
+| **Power** | **hold 3 s** to shut the Pi down | GPIO26 | 37 | 39 |
+
+These use only pins 29–40, so they fit alongside a display that occupies pins 1–26.
+
+```
+ Pi 40-pin header, bottom end (pin 1 is at the SD-card end)
+        odd            even
+  27  ID_SD  ·   ·  ID_SC  28     <- 27/28 are reserved: don't use them
+  29  GPIO5  ●   ●  GND    30     Enter  -> 29 + 30
+  31  GPIO6  ●   ·  GPIO12 32     s      -> 31 + 30 (or 34)
+  33  GPIO13 ●   ●  GND    34     f      -> 33 + 34
+  35  GPIO19 ·   ·  GPIO16 36
+  37  GPIO26 ●   ·  GPIO20 38     Power  -> 37 + 39
+  39  GND    ●   ·  GPIO21 40
+```
+
+**Wiring:** connect one leg of each button to its GPIO pin and the other leg to a ground (GND) pin. Several buttons can share a GND pin. No resistors are needed (the Pi's internal pull-ups are used). **Never connect a button to a 3.3 V or 5 V pin.**
+
+**Setup** (Raspberry Pi OS only):
+
+```bash
+sudo extras/gpio-buttons/setup-gpio-buttons.sh
+sudo reboot
+```
+
+- **Enter / s / f** are turned into real keyboard keys by the kernel's `gpio-key` overlay (added to `config.txt` between clearly marked lines; a backup is kept as `config.txt.bak-usbhi`). The inspector needs no special support: they act exactly like key presses on the console it runs on. In a desktop session, they go to whichever window has focus.
+- **Power** is a small background service (`usb-hid-shutdown-button`) that runs `poweroff` when the button is held for 3 seconds, so a brief bump does nothing. If the inspector is mid-session, the session is saved first.
+- **Turning back on:** after a shutdown a Pi 3B can only be woken by GPIO3 (pin 5), which the display uses, so restart it by unplugging and replugging power. Wait until the green LED has stopped flashing before removing power.
+- **Different pins or hold time:** edit the numbers at the top of `setup-gpio-buttons.sh` (they are BCM GPIO numbers, not physical pin numbers) and run it again. Spare pins in this range: GPIO12 (32), GPIO19 (35), GPIO16 (36), GPIO20 (38), GPIO21 (40).
+- **Check your display first:** some displays or HATs use pins beyond 26 (for touch, audio or a backlight). The setup script warns if a chosen GPIO is already mentioned in `config.txt`, but check your display's documentation too.
+- **Remove:** `sudo extras/gpio-buttons/setup-gpio-buttons.sh --remove` and reboot.
+- The tool ignores a second press of the same button within 0.3 s, so contact bounce can't skip two steps at once.
+
 ## Precautions
 
 - **Input blocking is a convenience, not protection.** By default the tool takes exclusive control of a newly plugged device's keyboard/mouse event nodes (`EVIOCGRAB`) shortly after they appear, so pressing buttons or typing on the device under test doesn't also act on your computer. It is best-effort: input sent in the first moments after connection can get through, and it does nothing for non-HID interfaces. See [What this tool is - and isn't](#what-this-tool-is---and-isnt).
