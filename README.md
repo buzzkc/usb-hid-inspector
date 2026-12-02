@@ -132,6 +132,10 @@ usb-hid-inspector
 | `--auto monitor` / `--auto full` | Start sessions without waiting for a key press |
 | `--once` | Exit after one session |
 | `--inspect 1-1.2` | Inspect an already-connected device by port |
+| `--learn-ports` | Learn and save one or more **test ports** by plugging devices into them (see below) |
+| `--port 1-1.3` | Only watch this port, and anything behind it, for this run (repeatable) |
+| `--all-ports` | Watch all ports for this run, ignoring saved test ports |
+| `--clear-ports` | Forget saved test ports and go back to watching all ports |
 | `--no-grab` | Don't block the device's keystrokes/clicks from this computer |
 | `--no-feature-reads` | Never send GET_REPORT(Feature) requests to the device |
 | `--data-dir PATH` | Store files somewhere else (default `~/usb-hid-inspector-data`) |
@@ -159,6 +163,23 @@ Use the keyboard you run the tool with, not the device being tested (that one is
 | Results | **Enter** | Back to waiting, or start the next queued device |
 | | **1–9 / r / q** | Same as the waiting screen |
 | Anywhere | **Ctrl+C** | Quit (an active session is saved first) |
+
+### Test ports (optional)
+
+By default **every USB port is watched**. To make the tool react to only one socket (handy so your own keyboard and mouse are never touched), run:
+
+```bash
+usb-hid-inspector --learn-ports
+```
+
+and plug a device into each socket you want to use, press Enter, and confirm. The ports are saved in `~/.config/usb-hid-inspector/config.ini` and used every time the tool starts (including with `--autostart`); the header then shows e.g. `ports: 1-1.3`, and devices on other ports are listed as "not a test port" and left alone.
+
+- **USB 3 (blue) sockets have two names**: one for USB 2 devices and one for USB 3 devices. Plug in one of each, or plug in a USB 3 hub, which appears under both names at once.
+- **A hub as a test station**: learn the port the hub is plugged into, and every socket on the hub is included.
+- Port names follow the physical socket (and hub), not the device, and can differ between Pi models. Re-learn if you change hubs or move to another machine.
+- `--clear-ports` returns to watching all ports; `--port` / `--all-ports` override the saved setting for one run.
+
+### Several devices at once
 
 If several devices are plugged in at once, they are inspected one at a time in the order they connected; the others are listed as "waiting their turn". Devices already connected when the tool starts are listed but left alone until you press their number.
 

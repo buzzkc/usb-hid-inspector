@@ -21,6 +21,7 @@ from rich.table import Table
 from rich.text import Text
 
 from . import __version__
+from . import config
 from . import hid_parser as hp
 from . import report
 from . import usb_sysfs as us
@@ -130,12 +131,19 @@ class App:
         self.connected = us.list_usb_devices()
         self.done_at: Optional[float] = None
         self.quit = False
+        self.ports: List[str] = list(opts.ports or [])
+        self.ignored: set = set()
         self.say(f"Hotplug detection: {self.hot.mode}. Data folder: {self.store.root}")
+        if self.ports:
+            self.say(f"Only watching test port(s): {', '.join(self.ports)} - other ports are ignored", NOTE)
         if opts.no_grab:
             self.say("Input protection is OFF (--no-grab): keystrokes from tested devices reach this computer.", WARN)
 
     def say(self, text, level=INFO):
         self.log.append((time.strftime("%H:%M:%S"), text, level))
+
+    def allowed(self, port: str) -> bool:
+        return config.port_allowed(port, self.ports)
 
     # ---------------------------------------------------------------- grabbing
     def grab(self, port: str):
@@ -192,10 +200,15 @@ class App:
                     self.session.on_reconnected(port)
                 elif self.session and self.session.state != "done" and port.startswith(self.session.port + "."):
                     self.session.rescan()
+                elif not self.allowed(port):
+                    if port not in self.ignored:
+                        self.ignored.add(port)
+                        self.say(f"Device on port {port} ignored (not a test port)", INFO)
                 else:
                     self.pending[port] = time.time()
                     self.say(f"USB device connected on port {port}", NOTE)
             elif kind == "usb" and action == "remove":
+                self.ignored.discard(port)
                 self.pending.pop(port, None)
                 if port in self.queue:
                     self.queue.remove(port)
@@ -208,7 +221,7 @@ class App:
                         self.say(f"Device on {port} unplugged", INFO)
                     else:
                         self.session.on_removed()
-                else:
+                elif self.allowed(port):
                     self.say(f"USB device removed from port {port}", INFO)
             elif action == "add" and kind in ("input", "hidraw"):
                 if port in self.pending or (self.session and port == self.session.port):
@@ -276,7 +289,8 @@ class App:
                 self.start_session(devs[i])
 
     def inspectable(self) -> List[str]:
-        return [p for p in us.list_usb_devices() if us.quick_identity(p)["class"] != "09"][:9]
+        return [p for p in us.list_usb_devices()
+                if us.quick_identity(p)["class"] != "09" and self.allowed(p)][:9]
 
     # ---------------------------------------------------------------- loop
     def run(self):
@@ -368,7 +382,8 @@ class App:
         head = Text.assemble(("USB HID Inspector ", "bold"), (f"v{__version__}", "dim"), "   ",
                              (time.strftime("%H:%M:%S"), "dim"), "   ",
                              ("protection ON" if not self.opts.no_grab else "protection OFF",
-                              "green" if not self.opts.no_grab else "red"))
+                              "green" if not self.opts.no_grab else "red"), "   ",
+                             (f"ports: {', '.join(self.ports)}" if self.ports else "ports: all", "cyan"))
         parts = [head]
         if s is None:
             parts += self.render_waiting(h)
@@ -388,9 +403,13 @@ class App:
             classes = sorted({i["class_name"] for c in parsed["configurations"] for i in c["interfaces"]})
             known = self.store.lookup(us.identity_key(ident))
             num = str(inspect.index(p) + 1) if p in inspect else ""
+            status = "known" if known else "[yellow]new[/]"
+            if not self.allowed(p):
+                status = "[dim]not a test port[/]"
             t.add_row(num, p, f"{ident['vid']}:{ident['pid']}", us.display_name(ident),
-                      ", ".join(classes)[:60], "known" if known else "[yellow]new[/]")
-        waiting = Panel(Text("Plug in a USB device to inspect it.\n"
+                      ", ".join(classes)[:60], status)
+        where = (f"into test port {', '.join(self.ports)} " if self.ports else "")
+        waiting = Panel(Text(f"Plug a USB device {where}to inspect it.\n"
                              "Press 1-9 to inspect a device that is already connected.  "
                              "r = release blocked devices   q = quit", style="bold"),
                         title="Waiting for a device", border_style="green")
@@ -591,6 +610,55 @@ def list_known(store: Store):
     print(f"\nFiles are in {store.devices}")
 
 
+def learn_ports() -> int:
+    """Interactive helper: plug devices into the socket(s) to learn their port names."""
+    hot = Hotplug()
+    print("LEARN TEST PORTS\n")
+    print("Plug a USB device into each socket you want to use for testing.")
+    print(" - A blue USB 3 socket has two names (one for USB 2 devices, one for USB 3 devices).")
+    print("   Plug in both kinds, or plug in a USB 3 hub, which shows up under both names at once.")
+    print(" - To use a hub as a multi-port test station, plug in the hub itself; every port")
+    print("   behind it is included automatically.")
+    print(" - Devices already plugged in are not counted: plug in (or replug) after this message.")
+    print("\nPress Enter when done, Ctrl+C to cancel.\n")
+    learned: List[str] = []
+    try:
+        while True:
+            fds = [sys.stdin]
+            if hot.fileno() is not None:
+                fds.append(hot.fileno())
+            ready, _, _ = select.select(fds, [], [], 0.25)
+            if sys.stdin in ready:
+                sys.stdin.readline()
+                break
+            for action, kind, port in hot.poll():
+                if kind != "usb" or action != "add":
+                    continue
+                if any(port == q or port.startswith(q + ".") for q in learned):
+                    continue
+                time.sleep(0.3)
+                ident = us.quick_identity(port)
+                speed = us._read(os.path.join(us.device_dir(port), "speed"), "?")
+                kind_txt = "hub" if ident["class"] == "09" else "device"
+                learned = [q for q in learned if not q.startswith(port + ".")] + [port]
+                print(f"  found port {port:<10} {kind_txt}: {us.display_name(ident)}  ({speed} Mbit/s)")
+    except KeyboardInterrupt:
+        print("\nCancelled - nothing saved.")
+        return 1
+    if not learned:
+        print("No new devices were plugged in - nothing saved.")
+        return 1
+    print(f"\nTest port(s): {', '.join(learned)}")
+    ans = input("Save these so the inspector only watches them? [Y/n] ").strip().lower()
+    if ans in ("", "y", "yes"):
+        path = config.save_ports(learned)
+        print(f"Saved to {path}.\nRun 'usb-hid-inspector --clear-ports' to go back to watching all ports.")
+    else:
+        print("Not saved. You can use them for one run with: "
+              + " ".join(f"--port {q}" for q in learned))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="usb-hid-inspector",
                                  description="Capture, decode and monitor USB (HID) devices as they are plugged in.")
@@ -608,6 +676,13 @@ def main(argv=None):
     ap.add_argument("--name", help="device name to use with --analyze-file")
     ap.add_argument("--out", default=".", help="output folder for --analyze-file")
     ap.add_argument("--list", action="store_true", help="list recorded devices and exit")
+    ap.add_argument("--port", action="append", metavar="PORT", dest="ports",
+                    help="only watch this USB port and anything behind it (repeatable, e.g. --port 1-1.3 "
+                         "--port 2-1). Default: all ports, or the ports saved with --learn-ports")
+    ap.add_argument("--all-ports", action="store_true", help="watch all ports, ignoring saved test ports")
+    ap.add_argument("--learn-ports", action="store_true",
+                    help="learn and save test port(s) by plugging devices into them, then exit")
+    ap.add_argument("--clear-ports", action="store_true", help="forget saved test ports (watch all ports) and exit")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     opts = ap.parse_args(argv)
     if opts.analyze_file:
@@ -616,9 +691,25 @@ def main(argv=None):
     if opts.list:
         list_known(Store(opts.data_dir))
         return 0
+    if opts.clear_ports:
+        path = config.save_ports([])
+        print(f"Saved test ports cleared ({path}). All ports will be watched.")
+        return 0
+    try:
+        if opts.ports:
+            opts.ports = config.parse_ports(",".join(opts.ports))
+        elif opts.all_ports:
+            opts.ports = []
+        else:
+            opts.ports = config.load_ports()
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     if not os.path.isdir(us.USB_DEVICES):
         print(f"{us.USB_DEVICES} not found - this needs Linux with USB support.", file=sys.stderr)
         return 1
+    if opts.learn_ports:
+        return learn_ports()
     App(opts).run()
     return 0
 
