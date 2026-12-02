@@ -7,17 +7,17 @@
 # Default wiring (each button between the GPIO pin and a GND pin; no resistors needed):
 #   Enter     GPIO5   physical pin 29   (GND pin 30)
 #   s         GPIO6   physical pin 31   (GND pin 30 or 34)
-#   f         GPIO13  physical pin 33   (GND pin 34)
+#   m         GPIO13  physical pin 33   (GND pin 34)
 #   Shutdown  GPIO26  physical pin 37   (GND pin 39)   hold 3 s
 #
-# Enter/s/f become real keyboard keys (kernel "gpio-key" overlay), so they work in the
+# Enter/s/m become real keyboard keys (kernel "gpio-key" overlay), so they work in the
 # inspector exactly like pressing the keys on a keyboard. Change the numbers below to
 # use other pins (BCM GPIO numbers, not physical pin numbers).
 set -euo pipefail
 
 GPIO_ENTER=5
 GPIO_S=6
-GPIO_F=13
+GPIO_M=13
 GPIO_SHUTDOWN=26
 HOLD_SECONDS=3
 
@@ -48,7 +48,7 @@ if [ "${1:-}" = "--remove" ]; then
   exit 0
 fi
 
-for g in "$GPIO_ENTER" "$GPIO_S" "$GPIO_F" "$GPIO_SHUTDOWN"; do
+for g in "$GPIO_ENTER" "$GPIO_S" "$GPIO_M" "$GPIO_SHUTDOWN"; do
   if grep -v '^\s*#' "$CFG" | grep -v -e "usb-hid-inspector" -e "label=usbhi-" | grep -Eq "(gpio|gpio_pin|gpiopin)=$g([^0-9]|\$)"; then
     echo "WARNING: GPIO$g already appears in $CFG - check it isn't used by something else."
   fi
@@ -62,7 +62,7 @@ $BEGIN
 [all]
 dtoverlay=gpio-key,gpio=$GPIO_ENTER,active_low=1,gpio_pull=up,label=usbhi-enter,keycode=28
 dtoverlay=gpio-key,gpio=$GPIO_S,active_low=1,gpio_pull=up,label=usbhi-skip,keycode=31
-dtoverlay=gpio-key,gpio=$GPIO_F,active_low=1,gpio_pull=up,label=usbhi-feature,keycode=33
+dtoverlay=gpio-key,gpio=$GPIO_M,active_low=1,gpio_pull=up,label=usbhi-monitor,keycode=50
 $END
 CFGEOF
 
@@ -90,5 +90,5 @@ sleep 1
 systemctl --no-pager --lines=0 status usb-hid-shutdown-button.service || true
 
 echo
-echo "Done. Reboot to activate the Enter/s/f buttons:  sudo reboot"
+echo "Done. Reboot to activate the Enter/s/m buttons:  sudo reboot"
 echo "The shutdown button already works (hold ${HOLD_SECONDS}s)."

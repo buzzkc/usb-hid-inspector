@@ -267,7 +267,7 @@ class App:
         # Ignore a repeat of the same command key within 0.3 s: mechanical (GPIO) buttons can
         # bounce and register twice, which would otherwise skip a whole test step.
         now = time.time()
-        if ch in ("\r", "\n", "s", "f") and ch == self._last_key and now - self._last_key_t < 0.3:
+        if ch in ("\r", "\n", "s", "f", "m") and ch == self._last_key and now - self._last_key_t < 0.3:
             return
         self._last_key, self._last_key_t = ch, now
         s = self.session
