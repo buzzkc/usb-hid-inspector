@@ -47,8 +47,10 @@ Plug in a USB device and this tool will:
 | PC | Any x86-64 or ARM64 machine that runs a current Linux | — |
 | Storage | 8 GB microSD / disk | 16 GB+ |
 | Power (Pi) | Official supply (Pi 4: 5 V 3 A, Pi 5: 5 V 5 A) | Plus a **powered USB hub** for the device under test |
-| Display | Any monitor; terminal at least 80×24 | 100×30 or larger |
-| Keyboard | **A separate keyboard for operating the tool.** The device under test may be blocked from typing. | — |
+| Display | **Required.** A monitor connected to the Pi/PC; terminal at least 80×24 | 100×30 or larger |
+| Keyboard | **Required.** A keyboard connected to the Pi/PC for operating the tool, **separate from the device under test** (which may be blocked from typing) | — |
+
+**A locally connected display and keyboard are required.** The tool is designed to be run at the machine the device is plugged into: you watch the screen and press buttons on the device at the same time, and the optional autostart runs on the local console. Running it over SSH or headless is not designed for or tested, and is not supported.
 
 CPU and RAM needs are small (a few percent of a Pi 3). A powered hub protects the Pi from devices that draw too much current or misbehave electrically.
 
@@ -56,7 +58,7 @@ CPU and RAM needs are small (a few percent of a Pi 3). A powered hub protects th
 
 | Item | Requirement |
 |---|---|
-| OS | **Raspberry Pi OS Bookworm or Trixie** (Lite or Desktop, 32- or 64-bit), **Debian 12/13**, **Ubuntu 22.04/24.04 or newer**, **Linux Mint 21/22**. Other distros (Fedora, Arch, …) work, but install python3 + venv + libudev yourself because the installer uses `apt`. |
+| OS | **The latest release with all updates installed** (see below): **Raspberry Pi OS Bookworm or Trixie** (Lite or Desktop; 64-bit recommended), **Debian 12/13**, **Ubuntu 22.04/24.04 or newer**, **Linux Mint 21/22**. Other distros (Fedora, Arch, …) work, but install python3 + venv + libudev yourself because the installer uses `apt`. |
 | Python | **3.9 or newer** (Bookworm 3.11, Trixie 3.13, Ubuntu 22.04 3.10, 24.04 3.12) |
 | Kernel | Any stock kernel with `hidraw` and `usbhid`. All of the above have them. |
 | udev | systemd-udev (standard on all of the above) |
@@ -64,6 +66,18 @@ CPU and RAM needs are small (a few percent of a Pi 3). A powered hub protects th
 | Not supported | Windows, macOS, WSL, Bluetooth HID devices (this is USB only) |
 
 The installer may fetch `python3-venv` with `apt` if your system doesn't have it. That's common on Ubuntu desktop and some minimal images.
+
+### Keep the OS and kernel up to date
+
+Use the **latest OS release** and install **all updates before first use and regularly afterwards**, then reboot so a new kernel actually runs:
+
+```bash
+sudo apt update && sudo apt full-upgrade -y
+sudo reboot
+uname -r          # check the running kernel version
+```
+
+This matters because the Linux kernel handles every USB device **before** this tool sees it - and this tool cannot protect against kernel flaws. For example, [CVE-2026-98232](https://security-tracker.debian.org/tracker/CVE-2026-98232) ("USB2Shell") is a kernel bug in the SCSI code used for USB storage: a crafted USB device can exploit it during the kernel's automatic scan of the device, with no login, mount or user action needed. Upstream fixes are in kernels 6.6.158, 6.12.112, 6.18.54 and 7.2.8 (and later in each series); distribution kernels may carry the fix under a different version number, so rely on your distribution's security advisory rather than the version alone. Only an updated kernel fixes problems like this.
 
 ---
 
