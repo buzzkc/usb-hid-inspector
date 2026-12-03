@@ -21,6 +21,17 @@ Plug in a USB device and this tool will:
    - keystrokes typed with nobody prompting it
 6. **Remember the device.** The next time it's plugged in, the tool says *"KNOWN device, first seen …, seen N times"* and **only rewrites the files if new capabilities turn up**. Older versions are kept in `history/`.
 
+### Screen example
+
+![USB HID Inspector running on a Raspberry Pi 5" display, monitoring a 3Dconnexion SpaceMouse Pro](docs/screen-example.jpg)
+
+*A 3Dconnexion SpaceMouse Pro in step 5 of 5 (long monitoring) on a Raspberry Pi with a 5" display. From top to bottom:*
+
+- **Device panel:** the name, VID:PID, port and interface. It says this is a known device that has been seen 3 times, and that its input is blocked from the computer (press **g** to toggle).
+- **Step panel:** the current test step, the time left and the keys you can press.
+- **Live data:** the buttons pressed so far (15 of 15) and a bar for each of the six axes, with the range seen so far next to the declared range.
+- **Findings:** time-stamped events. Here the device changed feature reports 9 and 10 by itself, which is worth looking at in the summary.
+
 ---
 
 ## What this tool is - and isn't
